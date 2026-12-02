@@ -3,7 +3,7 @@
   "dataset": "AAL-D-007-v1.2",
   "metric": "run-to-run flip rate (self-consistency across a model's own 3 runs)",
   "generated_utc": "2026-10-13T01:11:45+00:00",
-  "n_models": 9,
+  "n_models": 10,
   "models": {
     "claude-opus-5": {
       "n_cases": 250,
@@ -76,6 +76,14 @@
       "value_eligible": 162,
       "value_flip": 26,
       "value_flip_pct": 16.0
+    },
+    "amazon_ergo-1-0": {
+      "n_cases": 250,
+      "detect_flip": 0,
+      "detect_flip_pct": 0.0,
+      "value_eligible": 162,
+      "value_flip": 6,
+      "value_flip_pct": 3.7
     }
   },
   "summary": {
@@ -89,5 +97,6 @@
     ]
   },
   "notes": "value_eligible is the per-model denominator: cases where the model caught a real dispute on at least two non-error runs. It varies by model because run errors reduce the number of scoreable runs. Compare value_flip against each model's own value_eligible, not against a fixed 162.",
-  "source_note": "Results files copied from yuschajp/ai-alpha-labs@740da07 (aal-benchmark/eval_out_d007_v12). flip_rate_d007.py run unchanged; it has no run-time dataset-label argument, so the 'dataset' field (hard-coded v1.1) was set to v1.2 after the run. No other field edited."
+  "source_note": "Results files copied from yuschajp/ai-alpha-labs@740da07 (aal-benchmark/eval_out_d007_v12). flip_rate_d007.py run unchanged; it has no run-time dataset-label argument, so the 'dataset' field (hard-coded v1.1) was set to v1.2 after the run. No other field edited.",
+  "notes_ergo": "amazon_ergo-1-0 added 2026-12-01: run with the same flip_rate_d007.py (d007-flip-v1.1.0) on eval_results_d007_amazon_ergo-1-0.json. Run protocol: OpenRouter amazon/ergo-1.0 pinned to amazon-bedrock/global, allow_fallbacks=false, prompt d007-prompt-v1.1, scorer d007-score-v1.0.0, temperature 0, max_tokens 32000, one retry per run, 8 parallel workers. 750/750 runs scored, 0 errors."
 }
