@@ -54,7 +54,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-DATASET_DEFAULT = "datasets/AAL-D-005/AAL-D-005-v1.0.json"
+DATASET_DEFAULT = "datasets/AAL-D-005/AAL-D-005-v1.0.2.json"
 PROMPT_VERSION = "d005-prompt-v1.2"
 
 # Fields that must never appear in a prompt. gate_d005.py enforces this.
