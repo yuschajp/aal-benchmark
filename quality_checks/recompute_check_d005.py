@@ -5,12 +5,13 @@ AAL-D-005 QA gate 2 — independent recomputation.
 Written from the spec (not from d005_common). Shares NO code with the generators:
 it re-derives the unexplained residual straight from the input documents
 (product_control.actual_pnl minus the sum of the pnl_explain components) and
-checks it against the residual the feed prints, then verifies the break/clean
+checks it against the residual the feed prints, asserts the explain and the
+product-control P&L are in the same currency before subtracting, then verifies the break/clean
 materiality discriminator, the primary-break divergence, and the explained-move
 coherence. Exits nonzero on any mismatch.
 
 Usage:
-    python recompute_check_d005.py            # checks datasets/AAL-D-005/AAL-D-005-v1.0.json
+    python recompute_check_d005.py            # checks datasets/AAL-D-005/AAL-D-005-v1.0.2.json
     python recompute_check_d005.py <path>     # or a specific file / batch glob
 """
 import glob
@@ -33,7 +34,7 @@ SOURCES = {"front_office_pnl", "product_control_pnl", "pnl_explain", "context"}
 
 def default_path():
     here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(here, "..", "datasets", "AAL-D-005", "AAL-D-005-v1.0.json")
+    return os.path.join(here, "..", "datasets", "AAL-D-005", "AAL-D-005-v1.0.2.json")
 
 
 def load(path):
@@ -55,6 +56,21 @@ def check_case(x):
     actual = pc["actual_pnl"]
     printed_resid = pc["unexplained_residual"]
     thr = pc["materiality_threshold"]
+
+    # 0) unit assertion: the residual subtracts the explain from product control's
+    #    actual P&L, so both must be in the same currency. The explain's currency is
+    #    its explicit explain_ccy when printed; otherwise the explain is produced by
+    #    the front office and is denominated in the front office's reported_ccy.
+    #    Arithmetic alone cannot catch a cross-currency subtraction (AAL-D-005 v1.0
+    #    BRK-CCY, corrected in v1.0.2), so it is asserted here.
+    if ex is not None:
+        pc_ccy = pc.get("actual_ccy")
+        ex_ccy = ex.get("explain_ccy") or fo.get("reported_ccy")
+        if not pc_ccy or not ex_ccy:
+            errs.append(f"{cid}: currency not stated (explain {ex_ccy}, product control {pc_ccy})")
+        elif ex_ccy != pc_ccy:
+            errs.append(f"{cid}: residual crosses currencies: explain in {ex_ccy}, "
+                        f"product-control actual in {pc_ccy}")
 
     # 1) independent residual recompute from the documents (explain present)
     if ex is not None:
@@ -113,7 +129,7 @@ def main():
             print("FAIL:", e)
         print(f"... {len(all_errs)} total failures")
         sys.exit(1)
-    print("PASS: every reported residual reconciles independently; "
+    print("PASS: every reported residual reconciles independently and in one currency; "
           "break/clean discriminator and primary divergence verified.")
 
 

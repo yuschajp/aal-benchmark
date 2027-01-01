@@ -95,6 +95,12 @@ so a residual computed by subtracting GBP from JPY reconciles perfectly against 
 check is unchanged and would pass the same defect again. A unit assertion is owed here and is
 not yet written.
 
+**Update (2027-01-01):** the unit assertion is now written. `recompute_check_d005.py` checks,
+before subtracting, that the explain (its `explain_ccy` where printed, otherwise the front
+office's `reported_ccy`) and the product-control `actual_ccy` are the same currency. It fails
+v1.0 and v1.0.1 on exactly the five BRK-CCY cases and passes v1.0.2. The check's default
+dataset is now v1.0.2; the original v1.0 batches still fail it, as they should.
+
 What caught v1.0.1 was a different gate test — that every break amount appears in the printed
 material — and only because by then the ground truth had moved away from the document. Had
 v1.0.1 updated both together with the same unconverted arithmetic, nothing in the gate would
